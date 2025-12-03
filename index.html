@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>payanam Car Rental — Home</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderHeaderNav();
+    });
+  </script>
+</head>
+<body>
+  <header>
+    <div class="header-container">
+      <div class="logo">
+        <i class="fas fa-car"></i>
+        <span>payanam Car Rental</span>
+      </div>
+      <nav id="mainNav" style="display:none;">
+        <a href="index.html"><i class="fas fa-home"></i> Home</a>
+        <a href="cars.html"><i class="fas fa-car-side"></i> Cars</a>
+        <a href="booking.html"><i class="fas fa-calendar-check"></i> Book</a>
+        <a href="booking-history.html"><i class="fas fa-history"></i> History</a>
+        <a href="promotions.html"><i class="fas fa-gift"></i> Deals</a>
+        <a href="admin.html" id="adminLink" style="display:none;"><i class="fas fa-cog"></i> Admin</a>
+        <a href="profile.html"><i class="fas fa-user"></i> Profile</a>
+        <a href="javascript:localStorage.removeItem('carRentalCurrentUser');location.href='login.html'"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </nav>
+      <nav id="authNav">
+        <a href="login.html" class="btn btn-outline">Login / Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section" id="home">
+    <!-- added page title similar to booking-history.html -->
+    <h2 class="section-title">Home</h2>
+
+    <div class="hero">
+      <h2>Find Your Perfect Ride</h2>
+      <p>Discover the best car rental deals for your next adventure.</p>
+      <a class="btn" href="cars.html"><i class="fas fa-search"></i> Browse Cars</a>
+    </div>
+
+    <div class="features">
+      <div class="feature">
+        <i class="fas fa-shield-alt"></i>
+        <h3>Safe & Secure</h3>
+        <p>All our vehicles are regularly serviced and sanitized for your safety.</p>
+      </div>
+      <div class="feature">
+        <i class="fas fa-tag"></i>
+        <h3>Best Prices</h3>
+        <p>Competitive pricing with no hidden charges.</p>
+      </div>
+      <div class="feature">
+        <i class="fas fa-headset"></i>
+        <h3>24/7 Support</h3>
+        <p>Our customer support team is available round the clock.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <div class="social-icons">
+        <a href="#"><i class="fab fa-facebook"></i></a>
+        <a href="#"><i class="fab fa-twitter"></i></a>
+      </div>
+      <p>&copy; 2025 payanam Car Rental. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" defer></script>
+</body>
+</html>

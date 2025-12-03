@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login — Payanam Car Rental</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="header-container">
+      <div class="logo"><i class="fas fa-car"></i><span>Payanam Car Rental</span></div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="login-container">
+      <div class="card login-card">
+        <h2><i class="fas fa-user-circle"></i> Login</h2>
+
+        <!-- Tab buttons -->
+        <div style="display:flex;gap:10px;margin-bottom:20px;">
+          <button id="custTabBtn" class="btn" style="flex:1;background:#27ae60;" onclick="document.getElementById('customerLogin').style.display='block'; document.getElementById('adminLogin').style.display='none'; document.getElementById('custTabBtn').style.background='#27ae60'; document.getElementById('adminTabBtn').style.background='#95a5a6';">Customer</button>
+          <button id="adminTabBtn" class="btn" style="flex:1;background:#95a5a6;" onclick="document.getElementById('customerLogin').style.display='none'; document.getElementById('adminLogin').style.display='block'; document.getElementById('custTabBtn').style.background='#95a5a6'; document.getElementById('adminTabBtn').style.background='#27ae60';">Admin</button>
+        </div>
+
+        <!-- Customer Login -->
+        <div id="customerLogin">
+          <input id="customerUsername" placeholder="Username" />
+          <input id="customerPassword" type="password" placeholder="Password" />
+          <button class="btn" onclick="(function(){ customerLogin(document.getElementById('customerUsername').value, document.getElementById('customerPassword').value); })()">
+            <i class="fas fa-sign-in-alt"></i> Login as Customer
+          </button>
+          <p class="form-footer">Don't have an account? <a href="#" onclick="document.getElementById('registerBlock').style.display='block';">Sign Up</a></p>
+        </div>
+
+        <!-- Admin Login -->
+        <div id="adminLogin" style="display:none;">
+          <input id="adminUsername" placeholder="Username" />
+          <input id="adminPassword" type="password" placeholder="Password" />
+          <button class="btn" onclick="(function(){ adminLogin(document.getElementById('adminUsername').value, document.getElementById('adminPassword').value); })()">
+            <i class="fas fa-sign-in-alt"></i> Login as Admin
+          </button>
+        </div>
+
+        <div id="registerBlock" style="display:none; margin-top:20px;">
+          <h3>Create Account</h3>
+          <input id="regUsername" placeholder="Username" />
+          <input id="regEmail" placeholder="Email" />
+          <input id="regPassword" type="password" placeholder="Password" />
+          <input id="regConfirmPassword" type="password" placeholder="Confirm Password" />
+          <button class="btn" onclick="(function(){ 
+            const ok = customerRegister({
+              username: document.getElementById('regUsername').value,
+              email: document.getElementById('regEmail').value,
+              password: document.getElementById('regPassword').value,
+              confirmPassword: document.getElementById('regConfirmPassword').value,
+              phone: ''
+            });
+            if(ok) { document.getElementById('registerBlock').style.display='none'; }
+          })()">Create Account</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-content"><p>&copy; 2025 Payanam Car Rental</p></div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" defer></script>
+</body>
+</html>

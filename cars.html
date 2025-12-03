@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cars — Payanam Car Rental</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="cars-data.js" defer></script>
+  <script src="app.js" defer></script>
+  <script>
+    function renderCars() {
+      const container = document.getElementById('carListings');
+      container.innerHTML = '';
+      (cars || []).forEach(car => {
+        const card = document.createElement('div');
+        card.className = 'card car-card';
+        card.innerHTML = `
+          ${car.tag ? `<div class="car-tag">${car.tag}</div>` : ''}
+          <img src="${car.image}" alt="${car.name}">
+          <div class="car-card-content">
+            <h3>${car.name}</h3>
+            <p>${car.description.substring(0,80)}...</p>
+            <div class="price">₹${car.price}/day</div>
+            <div class="car-features">
+              <span><i class="fas fa-users"></i> ${car.seats}</span>
+              <span><i class="fas fa-suitcase"></i> ${car.bags}</span>
+              <span><i class="fas fa-cog"></i> ${car.transmission}</span>
+            </div>
+            <div style="margin-top:10px;">
+              <a class="btn" href="booking.html?car=${encodeURIComponent(car.name)}">Book</a>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      renderHeaderNav();
+      renderCars();
+    });
+  </script>
+</head>
+<body>
+  <header>
+    <div class="header-container">
+      <div class="logo"><i class="fas fa-car"></i><span>Payanam Car Rental</span></div>
+      <nav id="mainNav" style="display:none;">
+        <a href="index.html">Home</a>
+        <a href="cars.html">Cars</a>
+        <a href="booking.html">Book</a>
+        <a href="login.html">Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <h2 class="section-title">Available Cars</h2>
+    <div class="car-listings" id="carListings"></div>
+  </main>
+
+  <footer>
+    <div class="footer-content"><p>&copy; 2025 Payanam Car Rental</p></div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" defer></script>
+</body>
+</html>

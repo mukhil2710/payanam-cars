@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Booking History — payanam Car Rental</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="cars-data.js" defer></script>
+  <script src="app.js" defer></script>
+  <script>
+    function formatDate(d) {
+      if (!d) return '';
+      return new Date(d).toLocaleDateString('en-US', { year:'numeric',month:'short',day:'numeric' });
+    }
+    function getBookingStatus(b) {
+      const today = new Date();
+      const pickup = new Date(b.pickup);
+      const ret = new Date(b.ret);
+      if (today < pickup) return 'upcoming';
+      if (today >= pickup && today <= ret) return 'active';
+      return 'past';
+    }
+
+    function renderHistory(filter = 'all') {
+      loadCurrentUser();
+      renderHeaderNav();
+      const tbody = document.getElementById('historyBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      if (!currentUser) {
+        tbody.innerHTML = '<tr><td colspan="5" style="padding:20px;text-align:center;">Please <a href="login.html">login</a> to view your bookings.</td></tr>';
+        return;
+      }
+      let userBookings = (bookings || []).filter(b => b.user === currentUser);
+      if (filter !== 'all') {
+        userBookings = userBookings.filter(b => getBookingStatus(b) === filter);
+      }
+      if (userBookings.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="padding:20px;text-align:center;">No ${filter === 'all' ? '' : filter + ' '}bookings found</td></tr>`;
+        return;
+      }
+      userBookings.forEach(b => {
+        const status = getBookingStatus(b);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${b.car}</td>
+          <td>${formatDate(b.pickup)}</td>
+          <td>${formatDate(b.ret)}</td>
+          <td><span class="badge">${status}</span></td>
+          <td class="actions">
+            <button class="edit-btn" data-id="${b.id}"><i class="fas fa-edit"></i> Edit</button>
+            <button class="cancel-btn" data-id="${b.id}"><i class="fas fa-times"></i> Cancel</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderHistory();
+
+      // wire up controls safely (avoid large inline onclicks)
+      const exportBtn = document.getElementById('exportBtn');
+      const filterSelect = document.getElementById('historyFilter');
+      const tbody = document.getElementById('historyBody');
+
+      if (exportBtn) {
+        exportBtn.addEventListener('click', () => {
+          loadCurrentUser();
+          const userBookings = (bookings || []).filter(b => b.user === currentUser);
+          if (!userBookings.length) { showNotification('No bookings to export','warning'); return; }
+          let csv = 'Car,Pickup,Return,Location,Total,Status\n';
+          userBookings.forEach(b => {
+            const status = getBookingStatus(b);
+            csv += `"${b.car}","${b.pickup}","${b.ret}","${b.location || ''}","${b.totalPrice || ''}","${status}"\n`;
+          });
+          const blob = new Blob([csv], { type: 'text/csv' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `bookings-${currentUser}.csv`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showNotification('Bookings exported','success');
+        });
+      }
+
+      if (filterSelect) {
+        filterSelect.addEventListener('change', (e) => renderHistory(e.target.value));
+      }
+
+      // delegate edit / cancel buttons
+      if (tbody) {
+        tbody.addEventListener('click', (e) => {
+          const btn = e.target.closest('button');
+          if (!btn) return;
+          const id = btn.getAttribute('data-id');
+          if (btn.classList.contains('edit-btn')) {
+            editBooking(id);
+          } else if (btn.classList.contains('cancel-btn')) {
+            cancelBooking(id);
+          }
+        });
+      }
+    });
+
+    // safe simple implementations (require saveBookings() in app.js)
+    function editBooking(id) {
+      loadCurrentUser();
+      const idx = (bookings || []).findIndex(b => b.id === id && b.user === currentUser);
+      if (idx === -1) { showNotification('Booking not found or access denied','error'); return; }
+      const booking = bookings[idx];
+      const newReturn = prompt('Enter new return date (YYYY-MM-DD)', booking.ret);
+      if (!newReturn) return;
+      if (isNaN(new Date(newReturn))) { showNotification('Invalid date format','error'); return; }
+      if (new Date(newReturn) <= new Date(booking.pickup)) { showNotification('Return must be after pickup','error'); return; }
+      booking.ret = newReturn;
+      if (typeof saveBookings === 'function') saveBookings();
+      showNotification('Booking updated','success');
+      renderHistory(document.getElementById('historyFilter') ? document.getElementById('historyFilter').value : 'all');
+    }
+
+    function cancelBooking(id) {
+      loadCurrentUser();
+      const booking = (bookings || []).find(b => b.id === id && b.user === currentUser);
+      if (!booking) { showNotification('Booking not found or access denied','error'); return; }
+      if (!confirm('Are you sure you want to cancel this booking?')) return;
+      bookings = (bookings || []).filter(b => b.id !== id);
+      if (typeof saveBookings === 'function') saveBookings();
+      showNotification('Booking cancelled','success');
+      renderHistory(document.getElementById('historyFilter') ? document.getElementById('historyFilter').value : 'all');
+    }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="header-container">
+      <div class="logo"><i class="fas fa-car"></i><span>Payanam Car Rental</span></div>
+      <nav id="mainNav" style="display:none;">
+        <a href="index.html">Home</a>
+        <a href="cars.html">Cars</a>
+        <a href="booking.html">Book</a>
+        <a href="booking-history.html">History</a>
+        <a href="promotions.html">Deals</a>
+        <a href="admin.html" id="adminLink" style="display:none;">Admin</a>
+        <a href="profile.html">Profile</a>
+        <a href="javascript:localStorage.removeItem('carRentalCurrentUser');location.href='login.html'">Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <h2 class="section-title">Your Booking History</h2>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <div>
+          <button id="exportBtn" class="btn btn-outline"><i class="fas fa-download"></i> Export to CSV</button>
+        </div>
+        <div>
+          <select id="historyFilter">
+            <option value="all">All Bookings</option>
+            <option value="active">Active</option>
+            <option value="upcoming">Upcoming</option>
+            <option value="past">Past</option>
+          </select>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>Car</th><th>Pickup</th><th>Return</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-content"><p>&copy; 2025 payanam Car Rental</p></div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" defer></script>
+</body>
+</html>

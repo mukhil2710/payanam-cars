@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin — Payanam Car Rental</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="cars-data.js" defer></script>
+  <script src="app.js" defer></script>
+  <script>
+    function formatDate(d){ return d ? new Date(d).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}) : ''; }
+
+    function renderAdmin(){
+      loadCurrentUser();
+      renderHeaderNav();
+
+      const adminContent = document.getElementById('adminContent');
+      if (!adminContent) return;
+
+      if (currentUserType !== 'admin') {
+        adminContent.innerHTML = '<div class="card"><p style="padding:20px;text-align:center;">Access denied. Admins only.</p></div>';
+        return;
+      }
+
+      const tbody = document.getElementById('adminBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      if (!(bookings || []).length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="padding:20px;text-align:center;">No bookings found</td></tr>';
+      } else {
+        bookings.forEach(b=>{
+          const status = (function(b){
+            const t = new Date(), p = new Date(b.pickup), r = new Date(b.ret);
+            if (t < p) return 'upcoming';
+            if (t >= p && t <= r) return 'active';
+            return 'past';
+          })(b);
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${b.user}</td>
+                          <td>${b.car}</td>
+                          <td>${formatDate(b.pickup)}</td>
+                          <td>${formatDate(b.ret)}</td>
+                          <td>${b.location || ''}</td>
+                          <td><span class="badge">${status}</span></td>`;
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById('totalBookingsCount').innerText = (bookings || []).length;
+      document.getElementById('activeBookingsCount').innerText = (bookings || []).filter(b=>{
+        const t=new Date(), p=new Date(b.pickup), r=new Date(b.ret);
+        return t>=p && t<=r;
+      }).length;
+      document.getElementById('revenue').innerText = `₹${(bookings || []).reduce((s,b)=>s + (b.totalPrice||0), 0)}`;
+      document.getElementById('availableCars').innerText = ((cars || []).length || 0) * 3;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAdmin();
+
+      // export button: attach listener here (avoid large inline onclicks)
+      const exportBtn = document.getElementById('exportAllBtn');
+      if (exportBtn) {
+        exportBtn.addEventListener('click', () => {
+          if (!(bookings || []).length) { showNotification('No bookings to export','warning'); return; }
+          let csv = 'User,Car,Pickup,Return,Location,Total,Status\n';
+          (bookings || []).forEach(b => {
+            const status = (function(b){ const t=new Date(), p=new Date(b.pickup), r=new Date(b.ret); if(t<p) return 'upcoming'; if(t>=p&&t<=r) return 'active'; return 'past'; })(b);
+            csv += `"${(b.user||'')}","${(b.car||'')}","${(b.pickup||'')}","${(b.ret||'')}","${(b.location||'')}","${(b.totalPrice||'')}","${status}"\n`;
+          });
+          const blob = new Blob([csv], { type: 'text/csv' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'car-rental-all-bookings.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showNotification('All bookings exported','success');
+        });
+      }
+    });
+  </script>
+</head>
+<body>
+  <header>
+    <div class="header-container">
+      <div class="logo"><i class="fas fa-car"></i><span>Payanam Car Rental</span></div>
+      <nav id="mainNav" style="display:none;">
+        <a href="index.html">Home</a>
+        <a href="cars.html">Cars</a>
+        <a href="booking.html">Book</a>
+        <a href="booking-history.html">History</a>
+        <a href="promotions.html">Deals</a>
+        <a href="admin.html" id="adminLink" style="display:none;">Admin</a>
+        <a href="profile.html">Profile</a>
+        <a href="javascript:localStorage.removeItem('carRentalCurrentUser');location.href='login.html'">Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section" id="adminContent">
+    <h2 class="section-title">Admin Dashboard</h2>
+    <div class="card" style="margin-bottom:30px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <h3>All Bookings</h3>
+        <button id="exportAllBtn" class="btn"><i class="fas fa-download"></i> Export All Data</button>
+      </div>
+      <table>
+        <thead><tr><th>User</th><th>Car</th><th>Pickup</th><th>Return</th><th>Location</th><th>Status</th></tr></thead>
+        <tbody id="adminBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Quick Stats</h3>
+      <div class="stats">
+        <div class="stat-card"><div class="stat-value" id="totalBookingsCount">0</div><div>Total Bookings</div></div>
+        <div class="stat-card"><div class="stat-value" id="activeBookingsCount">0</div><div>Active Rentals</div></div>
+        <div class="stat-card"><div class="stat-value" id="revenue">₹0</div><div>Total Revenue</div></div>
+        <div class="stat-card"><div class="stat-value" id="availableCars">0</div><div>Available Cars</div></div>
+      </div>
+    </div>
+  </main>
+
+  <footer><div class="footer-content"><p>&copy; 2025 Payanam Car Rental</p></div></footer>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" defer></script>
+</body>
+</html>

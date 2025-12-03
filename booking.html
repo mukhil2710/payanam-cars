@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Book a Car — Payanam Car Rental</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="cars-data.js" defer></script>
+  <script src="app.js" defer></script>
+  <script>
+    function populateCarOptions() {
+      const select = document.getElementById('carType');
+      select.innerHTML = '<option value="">--Select a Car--</option>';
+      (cars || []).forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.name;
+        opt.text = `${c.name} - ₹${c.price}/day`;
+        select.appendChild(opt);
+      });
+      // preselect if query param present
+      const params = new URLSearchParams(location.search);
+      const car = params.get('car');
+      if (car) select.value = decodeURIComponent(car);
+    }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      loadCurrentUser();
+      const user = currentUser;
+      if (!user) return showNotification("Login required to book", "error");
+      const carType = document.getElementById('carType').value;
+      const pickup = document.getElementById('pickupDate').value;
+      const ret = document.getElementById('returnDate').value;
+      const locationSel = document.getElementById('pickupLocation').value;
+      const insurance = document.getElementById('insurance').checked;
+      const gps = document.getElementById('gps').checked;
+      if (!carType || !pickup || !ret || !locationSel) return showNotification("Fill required fields", "error");
+      const car = cars.find(c => c.name === carType);
+      const days = Math.ceil((new Date(ret) - new Date(pickup)) / (1000*60*60*24));
+      if (days <= 0) return showNotification("Return must be after pickup", "error");
+      let total = car.price * days;
+      if (insurance) total += 200*days;
+      if (gps) total += 100*days;
+      const booking = { user, car: carType, pickup, ret, location: locationSel, insurance, gps, totalPrice: Math.round(total), status: 'confirmed', bookingDate: new Date().toISOString().split('T')[0] };
+      if (createBooking(booking)) window.location.href = 'booking-history.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderHeaderNav();
+      populateCarOptions();
+      // set min date
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('pickupDate').min = today;
+      document.getElementById('returnDate').min = today;
+      document.getElementById('bookingForm').addEventListener('submit', submitBooking);
+    });
+  </script>
+</head>
+<body>
+  <header>
+    <div class="header-container">
+      <div class="logo"><i class="fas fa-car"></i><span>Payanam Car Rental</span></div>
+    </div>
+  </header>
+
+  <main class="section">
+    <h2 class="section-title">Book a Car</h2>
+    <div class="card" style="max-width:600px;margin:0 auto;">
+      <form id="bookingForm">
+        <label>Car Type:</label>
+        <select id="carType"></select>
+
+        <label>Pickup Date:</label>
+        <input type="date" id="pickupDate" required />
+        <label>Return Date:</label>
+        <input type="date" id="returnDate" required />
+        <label>Pickup Location:</label>
+        <select id="pickupLocation" required>
+          <option value="">--Select Location--</option>
+          <option>City Center</option>
+          <option>Airport</option>
+          <option>Train Station</option>
+          <option>Mall of India</option>
+        </select>
+
+        <div style="margin:10px 0;">
+          <input type="checkbox" id="insurance" /> <label for="insurance">Extra Insurance (+₹200/day)</label>
+        </div>
+        <div style="margin:10px 0;">
+          <input type="checkbox" id="gps" /> <label for="gps">GPS Navigation (+₹100/day)</label>
+        </div>
+
+        <button class="btn" type="submit"><i class="fas fa-check-circle"></i> Confirm Booking</button>
+      </form>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-content"><p>&copy; 2025 Payanam Car Rental</p></div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" defer></script>
+</body>
+</html>
